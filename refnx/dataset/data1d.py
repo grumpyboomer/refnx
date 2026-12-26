@@ -67,6 +67,7 @@ class Data1D:
         self._y = np.zeros(0)
         self._y_err = None
         self._x_err = None
+        self._mask = None
         self.weighted = False
 
         # if it's a file then open and load the file.
@@ -97,7 +98,6 @@ class Data1D:
             if len(data) > 3:
                 self._x_err = np.array(data[3], dtype=float)
 
-        self._mask = None
         if mask is not None:
             self._mask = np.broadcast_to(mask, self._y.shape)
 
@@ -595,9 +595,9 @@ class Data1D:
             )
 
         rng = check_random_state(random_state)
-        gnoise = rng.standard_normal(size=self._y_err.shape)
+        gnoise = rng.standard_normal(size=self.y_err.shape)
 
-        new_y = self._y + gnoise * self._y_err
+        new_y = self.y + gnoise * self.y_err
         data = list(self.data)
         data.pop(1)
         data.insert(1, new_y)

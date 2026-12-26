@@ -279,6 +279,28 @@ class TestReflectDataset:
         new_dataset2 = self.data.synthesise(random_state=1)
         assert_equal(new_dataset.y, new_dataset2.y)
 
+    def test_synthesise_masked(self):
+        # the synthesised y values have to belong to the unmasked points
+        x = np.linspace(1.0, 10.0, 10)
+        mask = x > 5
+        data = Data1D((x, 100 * x, np.full_like(x, 1e-3)), mask=mask)
+
+        dataset = data.synthesise(random_state=1)
+        assert_equal(dataset.x, x[mask])
+        np.testing.assert_allclose(dataset.y, 100 * x[mask], atol=0.01)
+
+    def test_copy_keeps_mask(self):
+        x = np.linspace(1.0, 10.0, 10)
+        mask = x > 5
+        data = Data1D((x, 2 * x, x), mask=mask)
+
+        copied = Data1D(data)
+        assert_equal(copied.mask, mask)
+        assert_equal(copied.x, x[mask])
+
+        # an explicit mask takes precedence
+        assert_equal(Data1D(data, mask=~mask).x, x[~mask])
+
     def test_mask(self):
         # if you mask all points there should be none left
         self.data.mask = np.full_like(self.data.y, False, bool)
